@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>我的本地工作台</title>
+    <style>
+      :root { font-family: Inter, "PingFang SC", "Microsoft YaHei", sans-serif; color: #142033; background: #f5f7f9; }
+      * { box-sizing: border-box; } body { margin: 0; } .top { display: flex; align-items: center; justify-content: space-between; padding: 22px 34px; background: #fff; border-bottom: 1px solid #e4e9ee; } .brand { font-weight: 850; letter-spacing: -.03em; } .brand span { color: #ef476f; } .hint { color: #8793a2; font-size: 12px; } main { max-width: 1080px; margin: 0 auto; padding: 44px 34px; } .eyebrow { color: #ef476f; font-size: 11px; font-weight: 800; letter-spacing: .15em; } h1 { font-size: 36px; letter-spacing: -.05em; margin: 12px 0 9px; } .lead { color: #738093; line-height: 1.7; max-width: 590px; } .grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-top: 34px; } .card { background: #fff; border: 1px solid #e4e9ee; border-radius: 12px; padding: 20px; min-height: 150px; } .card b { display: block; font-size: 26px; margin-top: 20px; } .card small { color: #8793a2; } .notice { margin-top: 20px; background: #111827; color: #fff; border-radius: 12px; padding: 19px 20px; display: flex; gap: 12px; align-items: center; } .notice span { color: #aeb9c8; font-size: 12px; } @media (max-width: 760px) { main { padding: 34px 22px; } .grid { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <header class="top"><div class="brand"><span>●</span> 我的工作台</div><div class="hint">BiliLocalDesk 已连接</div></header>
+    <main><div class="eyebrow">PERSONAL CONTROL ROOM</div><h1>你好，今天也保持创作节奏。</h1><p class="lead">这是一个普通的本地 HTML 工作台。BiliLocalDesk 会在运行时注入 B 站数据侧栏，你可以继续保留自己的页面、样式和工作流。</p><section class="grid"><article class="card"><small>今日重点</small><b>整理选题</b><small>从动态侧栏快速查看反馈</small></article><article class="card"><small>发布节奏</small><b>稳定更新</b><small>投稿数据会自动同步</small></article><article class="card"><small>直播状态</small><b>打开侧栏</b><small>查看开播与实时互动</small></article></section><div class="notice"><strong>按右下角 B 按钮</strong><span>打开你的 B 站数据侧栏。这个示例不需要改任何接入代码。</span></div></main>
+  </body>
+</html>

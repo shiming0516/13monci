@@ -1,0 +1,81 @@
+name: Build and publish Windows release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      - name: Build installer and ZIP
+        run: npm run dist
+
+      - name: Build portable package
+        shell: pwsh
+        run: |
+          $portable = 'release/BiliLocalDesk-portable'
+          New-Item -ItemType Directory -Path $portable -Force | Out-Null
+          Copy-Item -Path 'release/win-unpacked/*' -Destination $portable -Recurse -Force
+          Copy-Item -Path 'start.bat' -Destination "$portable/start.bat" -Force
+          Copy-Item -Path 'README.md' -Destination "$portable/使用说明.md" -Force
+          Compress-Archive -Path "$portable/*" -DestinationPath 'release/BiliLocalDesk-朋友版-便携包.zip' -CompressionLevel Optimal -Force
+
+      - name: Create one-click downloader
+        shell: pwsh
+        run: |
+          $tag = if ($env:GITHUB_REF_NAME -match '^v') { $env:GITHUB_REF_NAME } else { 'v0.1.0' }
+          $url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$tag/BiliLocalDesk-0.1.0-x64.exe"
+          $hash = (Get-FileHash -LiteralPath 'release/BiliLocalDesk-0.1.0-x64.exe' -Algorithm SHA256).Hash.ToLowerInvariant()
+          $text = @"
+          @echo off
+          chcp 65001 >nul
+          setlocal
+          title BiliLocalDesk - One Click Installer
+          powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "`$ErrorActionPreference='Stop'; `$url='$url'; `$target=Join-Path `$env:TEMP ('BiliLocalDesk-Setup-'+[guid]::NewGuid().ToString('N')+'.exe'); try{Start-BitsTransfer -Source `$url -Destination `$target}catch{Invoke-WebRequest -Uri `$url -OutFile `$target -UseBasicParsing}; `$expected='$hash'; `$actual=(Get-FileHash -LiteralPath `$target -Algorithm SHA256).Hash.ToLowerInvariant(); if(`$actual -ne `$expected){Remove-Item -LiteralPath `$target -Force; throw 'SHA-256 verification failed'}; Start-Process -FilePath `$target"
+          if errorlevel 1 pause
+          "@
+          Set-Content -LiteralPath 'release/BiliLocalDesk-一键下载并安装.bat' -Value $text -Encoding utf8
+          @"
+          BiliLocalDesk Windows 本地 B 站数据工作台伴随服务。
+
+          推荐下载 ``BiliLocalDesk-0.1.0-x64.exe``。不想安装可下载 ``BiliLocalDesk-朋友版-便携包.zip``。
+          ``BiliLocalDesk-一键下载并安装.bat`` 适合单文件传输限制场景。
+
+          安装器 SHA-256：``$hash``
+          "@ | Set-Content -LiteralPath 'release/release-notes.md' -Encoding utf8
+
+      - name: Publish release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: BiliLocalDesk ${{ github.ref_name }}
+          body_path: release/release-notes.md
+          files: |
+            release/BiliLocalDesk-0.1.0-x64.exe
+            release/BiliLocalDesk-0.1.0-x64.zip
+            release/BiliLocalDesk-朋友版-便携包.zip
+            release/BiliLocalDesk-一键下载并安装.bat
+          draft: false
+          prerelease: false
+          make_latest: true

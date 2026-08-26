@@ -1,0 +1,75 @@
+{
+  "name": "bili-local-desk",
+  "version": "0.1.0",
+  "description": "Windows companion service that connects a local workbench to the owner's Bilibili data.",
+  "type": "module",
+  "main": "dist/main/main.js",
+  "author": "BiliLocalDesk",
+  "license": "MIT",
+  "scripts": {
+    "clean": "node scripts/clean.mjs",
+    "build:main": "tsc -p tsconfig.main.json",
+    "build:renderer": "vite build",
+    "copy:static": "node scripts/copy-static.mjs",
+    "build": "npm run clean && npm run build:main && npm run build:renderer && npm run copy:static",
+    "start": "npm run build && electron .",
+    "test": "node --test --import tsx tests/*.test.ts",
+    "pack:dir": "npm run build && electron-builder --dir",
+    "dist": "npm run build && electron-builder --win nsis zip"
+  },
+  "dependencies": {
+    "blive-message-listener": "^0.5.5",
+    "fastify": "^5.6.2",
+    "lucide-react": "^0.468.0",
+    "parse5": "^7.3.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.0.4",
+    "electron": "^44.0.0",
+    "electron-builder": "^26.0.12",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "vite": "^8.0.0"
+  },
+  "build": {
+    "appId": "cn.bililocaldesk.app",
+    "productName": "BiliLocalDesk",
+    "asar": true,
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "examples",
+        "to": "examples"
+      }
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "zip"
+      ],
+      "artifactName": "${productName}-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "打开我的工作台",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true
+    }
+  }
+}
